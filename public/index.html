@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--void:#07040f;--tx:#ece6fb;--mut:#a99ccb;--line:rgba(178,132,255,.3);--glow:#a66bff;--glow2:#d9b8ff;--ok:#7ef0b0;--bad:#ff8a98;--panel:rgba(22,12,44,.78);--g1:#6d35e8;--g2:#b27bff;--hot:#fff}
+*{box-sizing:border-box}
+html{background:var(--void);scrollbar-color:#6d35e8 #120a24}
+body::before{content:"";position:fixed;inset:-30px;z-index:0;background:url(img/bg.jpg) center/cover;filter:blur(14px) brightness(.34) saturate(1.3);pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 0,rgba(140,80,255,.18),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(7,4,15,.9),transparent 70%);pointer-events:none}
+body{margin:0;color:var(--tx);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.5;min-height:100vh}
+.layout{position:relative;z-index:1;display:flex;gap:20px;max-width:1300px;margin:0 auto;padding:16px}
+#app{flex:1;min-width:0}
+h1,h2,h3,.nm,button,.btn,.tab,.hp-head,.vopts summary,.count{font-family:"Chakra Petch","IBM Plex Sans",system-ui,sans-serif}
+h2{font-weight:600;font-size:18px;letter-spacing:.06em;text-transform:uppercase;margin:0;color:#fff;text-shadow:0 0 14px rgba(166,107,255,.9)}
+.card h2{margin-bottom:10px}
+h3{font-weight:600;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;margin:16px 0 6px;color:var(--glow2)}
+.sub{color:var(--mut);font-size:14.5px}
+#app>.top{background:var(--panel);backdrop-filter:blur(10px);color:var(--tx);padding:12px 16px;border:1px solid var(--line);border-radius:14px;box-shadow:0 0 28px rgba(109,53,232,.25),inset 0 1px 0 rgba(255,255,255,.06);margin-bottom:12px}
+#app>.top .sub{color:#d6c8f3}
+.tabs{display:inline-flex;gap:4px;margin:4px 0 14px;padding:4px;background:rgba(12,6,26,.8);border:1px solid var(--line);border-radius:999px}
+button,.btn{font-weight:600;font-size:13.5px;letter-spacing:.06em;line-height:1.2;padding:10px 16px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid rgba(255,255,255,.28);border-radius:10px;box-shadow:0 0 16px rgba(138,90,214,.45),inset 0 1px 0 rgba(255,255,255,.3);cursor:pointer;text-decoration:none;display:inline-block;margin:2px;transition:box-shadow .15s,transform .15s,filter .15s}
+button:hover,.btn:hover{box-shadow:0 0 26px rgba(178,123,255,.85),inset 0 1px 0 rgba(255,255,255,.4);filter:brightness(1.12)}
+button:active,.btn:active{transform:translateY(1px)}
+button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,#q span:focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px rgba(166,107,255,.6)}
+button.ghost,.btn.ghost{background:rgba(166,107,255,.12);border:1px solid var(--line);box-shadow:none;color:#eadcff}
+button.ghost:hover,.btn.ghost:hover{background:rgba(166,107,255,.28);box-shadow:0 0 16px rgba(166,107,255,.5)}
+button:disabled{opacity:.5;cursor:wait;filter:none;box-shadow:none}
+.tab{background:transparent;border:1px solid transparent;box-shadow:none;color:var(--mut);min-width:120px;border-radius:999px;margin:0}
+.tab:hover{background:rgba(166,107,255,.16);box-shadow:none;filter:none;color:#fff}
+.tab.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-color:rgba(255,255,255,.4);box-shadow:0 0 18px rgba(166,107,255,.7)}
+input,select,textarea{font-family:inherit;font-size:15px;padding:9px 11px;color:#fff;background:rgba(8,4,18,.85);border:1px solid var(--line);border-radius:9px;width:100%}
+select option{background:#140b28;color:#fff}
+input::placeholder{color:#8d7fb3}
+input[type=checkbox]{width:auto;accent-color:#a66bff}
+input[type=range]{padding:0;accent-color:#a66bff}
+label{font-size:13.5px;color:var(--mut);display:block;margin-bottom:4px}
+.card{position:relative;background:linear-gradient(160deg,rgba(40,20,78,.82),rgba(14,8,30,.88));backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(50,15,110,.35),inset 0 1px 0 rgba(255,255,255,.07);padding:18px;margin:0 2px 16px;color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.nm{font-weight:700;font-size:18px;line-height:1.3;color:#fff;letter-spacing:.02em}
+.chips span,.chip{display:inline-block;font-size:12.5px;font-weight:500;background:rgba(166,107,255,.16);color:#e6d7ff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:3px 5px 3px 0}
+ul{margin:4px 0;padding-left:20px}li{margin-bottom:4px}.why{color:var(--mut);font-size:13.5px}
+.msg{background:rgba(6,3,14,.7);color:#f3edff;border:1px solid var(--line);border-left:3px solid var(--glow);border-radius:10px;padding:12px 14px;white-space:pre-wrap;margin:8px 0;font-size:14.5px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+a{color:#cdb0ff}a:hover{color:#fff}
+.err{background:rgba(120,20,50,.45);color:#ffd7de;border:1px solid rgba(255,138,152,.5);border-radius:10px;padding:12px;margin:10px 0}
+.cats label{display:inline-flex;gap:7px;align-items:center;background:rgba(166,107,255,.1);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:3px;color:#e2d4fb;font-size:13.5px;width:auto;cursor:pointer}
+.cats label:has(input:checked){background:rgba(166,107,255,.3);border-color:var(--glow);box-shadow:0 0 12px rgba(166,107,255,.4)}
+.chk{font-size:13.5px;color:var(--mut);display:flex;gap:6px;align-items:center;width:auto;margin:0}
+.login{max-width:400px;margin:6vh auto;text-align:center}.login input{margin:10px 0}
+.login img{width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:14px;display:block;box-shadow:0 0 30px rgba(109,53,232,.4)}
+#helper{width:350px;flex:none;position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;gap:10px}
+#helper.hidden,#fab.hidden{display:none}
+.hp-panel{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(170deg,rgba(40,20,78,.88),rgba(12,6,26,.92));backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;box-shadow:0 0 34px rgba(109,53,232,.35),inset 0 1px 0 rgba(255,255,255,.07);padding:12px}
+.hp-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;letter-spacing:.2em;color:#fff;margin-bottom:8px}
+.hp-head img{width:32px;height:32px;border-radius:50%;border:2px solid var(--glow);box-shadow:0 0 12px var(--glow);margin-right:10px;vertical-align:middle}
+#hclose{display:none;padding:6px 10px}
+#hl{font-size:14px;padding:7px 9px}
+#cmsgs{flex:1;min-height:90px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin:8px 0;padding:10px;background:rgba(5,2,12,.65);border:1px solid rgba(178,132,255,.18);border-radius:12px}
+.sub2{color:var(--mut);font-size:13.5px}
+.ra{display:flex;gap:8px;align-items:flex-start}.av{width:30px;height:30px;border-radius:50%;border:2px solid var(--glow);flex:none}
+.b{padding:9px 12px;font-size:14.5px;white-space:pre-wrap;max-width:100%;border-radius:12px;border:1px solid var(--line)}
+.b.a{background:rgba(70,36,130,.55);color:#f1e9ff}.b.u{align-self:flex-end;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-color:rgba(255,255,255,.3);max-width:90%}
+.cpy{margin-top:6px;font-size:12.5px}
+#q{display:flex;flex-wrap:wrap;gap:5px}#q span{cursor:pointer;font-size:12.5px;background:rgba(166,107,255,.14);color:#eadcff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;transition:background .15s,box-shadow .15s}#q span:hover{background:rgba(166,107,255,.38);box-shadow:0 0 12px rgba(166,107,255,.6)}
+.hp-in{display:flex;gap:4px;margin-top:10px}.hp-in input{flex:1;min-width:0}
+.hp-frame{flex:none;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 0 34px rgba(109,53,232,.4);line-height:0}
+.hp-frame img{width:100%;max-height:34vh;object-fit:cover;object-position:top;display:block}
+#fab{display:none;position:fixed;right:14px;bottom:14px;z-index:60;width:66px;height:66px;padding:0;border-radius:50%;background:#1a0d33;border:2px solid var(--glow2);box-shadow:0 0 26px rgba(166,107,255,.9);overflow:hidden}
+#fab img{width:100%;height:100%;display:block}
+@media(max-width:1000px){
+  .layout{display:block}
+  #helper{position:fixed;left:8px;right:8px;bottom:8px;top:auto;width:auto;height:80vh;z-index:70;transform:translateY(120%);transition:transform .25s}
+  #helper.open{transform:none}.hp-frame{display:none}#hclose{display:inline-block}#fab{display:block}
+}
+/* hero: the plasma orb */
+.hero{position:relative;z-index:1;height:clamp(210px,32vw,380px);margin-bottom:10px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.orb{position:absolute;inset:-4% -2%;background:url(img/hero.jpg) center/cover}
+.hero-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding-bottom:clamp(30px,6vw,64px)}
+.hero-t::before{content:"";position:absolute;left:50%;bottom:0;width:min(92%,900px);height:85%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 72%,rgba(7,4,15,.93),rgba(7,4,15,.6) 45%,rgba(7,4,15,0) 72%);z-index:-1}
+.hero-t h1{margin:0;font-weight:700;font-size:clamp(26px,5.4vw,58px);letter-spacing:.32em;text-indent:.32em;color:#fff;text-shadow:0 0 12px #fff,0 0 34px #a66bff,0 0 70px #7b3ff2}
+.hero-t h1 span{color:#f1e4ff;font-weight:600}
+.hero-t p{margin:8px 0 0;font-size:clamp(12px,1.6vw,15px);letter-spacing:.3em;font-weight:500;text-transform:uppercase;color:#fff;text-shadow:0 0 10px #000,0 0 18px #7b3ff2}
+@media(max-width:640px){.orb{background-position:50% 12%}}
+@media(prefers-reduced-motion:no-preference){.orb{animation:breathe 14s ease-in-out infinite alternate}@keyframes breathe{from{transform:scale(1)}to{transform:scale(1.07)}}.hero-t h1{animation:pulse 5s ease-in-out infinite alternate}@keyframes pulse{from{text-shadow:0 0 10px #fff,0 0 28px #a66bff,0 0 56px #7b3ff2}to{text-shadow:0 0 14px #fff,0 0 42px #c79bff,0 0 90px #8a4bff}}}
+/* section banners */
+.banner{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;height:84px;margin:24px 2px 14px;padding:10px 16px;border:1px solid var(--line);border-radius:14px;box-shadow:0 0 26px rgba(109,53,232,.35);background:var(--b) center/cover;overflow:hidden}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(7,4,15,.05) 10%,rgba(7,4,15,.82))}
+.banner h2,.banner .count{position:relative;z-index:1;margin:0}
+.banner .count{font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 13px;box-shadow:0 0 14px rgba(166,107,255,.8)}
+/* voice */
+.mic{padding:10px 12px;font-size:12.5px}
+.mic.rec{background:linear-gradient(135deg,#d6174f,#ff6a8d);box-shadow:0 0 24px rgba(255,90,130,.95)}
+.mic[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.vbar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px}
+.vstop{font-size:11px;padding:6px 10px}
+.vopts{margin-top:8px;color:var(--mut);font-size:13.5px}
+.vopts summary{cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--glow2);padding:4px 0}
+.vopts label{display:block;margin:8px 0 3px}
+.vopts select,.vopts input[type=range]{width:100%}
+#vstat{min-height:20px;margin-top:6px;color:#d6c8f3}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="orb" role="img" aria-label="A glowing purple plasma orb with lightning"></div>
+  <div class="hero-t"><h1>LEAD <span>AGENT</span></h1><p>Local businesses that need your service</p></div>
+</header>
+<div class="layout">
+  <div id="app"></div>
+  <aside id="helper" class="hidden">
+    <div class="hp-panel">
+      <div class="hp-head"><span><img src="face.png" alt="">HELPER</span><button id="hclose">X</button></div>
+      <select id="hl"></select>
+      <div id="cmsgs"></div>
+      <div id="q"></div>
+      <div class="hp-in"><input id="ci" placeholder="Type or speak..."><button id="vmic" class="mic" type="button" aria-label="Speak a command" aria-pressed="false">Mic</button><button id="cs">Send</button></div>
+      <div class="vbar"><label class="chk"><input type="checkbox" id="vspeak"> Read replies aloud</label><button class="ghost vstop" id="vstop" type="button">Stop voice</button></div>
+      <details class="vopts"><summary>Voice settings</summary>
+        <label for="vlang">I speak in</label>
+        <select id="vlang"><option value="en-IN">Roman Urdu / Hinglish</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="ur-PK">Urdu (Urdu script)</option><option value="hi-IN">Hindi (Hindi script)</option></select>
+        <label for="vvoice">Reply voice</label><select id="vvoice"></select>
+        <label for="vrate">Speed <span id="vrv">1.0x</span></label><input id="vrate" type="range" min="0.6" max="1.4" step="0.1" value="1">
+      </details>
+      <div class="sub2" id="vstat" role="status" aria-live="polite"></div>
+    </div>
+    <div class="hp-frame"><img src="helper.jpg" alt="Helper"></div>
+  </aside>
+</div>
+<button id="fab" class="hidden" aria-label="Open helper"><img src="face.png" alt=""></button>
+<script>
+const app=document.getElementById("app");
+let pw=localStorage.getItem("pw")||"",data=null,tab="leads",view=0,msgs=[],ids=[],refs=[],chat=[],greeted=false,helperName=null;
+let contacted=new Set(JSON.parse(localStorage.getItem("contacted")||"[]"));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safe=u=>/^https?:\/\//i.test(u||"")?u:null;
+const CC={pakistan:"92",india:"91","united arab emirates":"971",uae:"971","saudi arabia":"966",bangladesh:"880","united kingdom":"44",uk:"44","united states":"1",usa:"1",canada:"1",egypt:"20",turkey:"90",qatar:"974",oman:"968",kuwait:"965",nigeria:"234",malaysia:"60",indonesia:"62"};
+function waNum(p,country){let d=String(p||"").replace(/\D/g,"");const cc=CC[String(country||"").toLowerCase()];if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0")&&cc)d=cc+d.slice(1);return d}
+
+async function api(path,method,body){
+  const r=await fetch("/.netlify/functions/"+path,{method:method||"GET",headers:{"x-app-password":pw,"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){pw="";localStorage.removeItem("pw");throw new Error("auth")}
+  return r.json();
+}
+function loginScreen(msg){
+  document.getElementById("helper").classList.add("hidden");document.getElementById("fab").classList.add("hidden");
+  app.innerHTML='<div class="login card"><img src="img/laptop.jpg" alt=""><h2>Lead Agent</h2><div class="sub">'+(msg||"Enter your password")+'</div><input id="p" type="password" placeholder="Password"><button id="go">Open</button></div>';
+  document.getElementById("go").onclick=()=>{pw=document.getElementById("p").value;localStorage.setItem("pw",pw);load()};
+}
+function shell(inner){
+  const t=(k,l)=>'<button class="tab'+(tab===k?" on":"")+'" onclick="setTab(\''+k+'\')">'+l+"</button>";
+  return '<div class="tabs" role="tablist">'+t("leads","Leads")+t("settings","Settings")+"</div>"+inner;
+}
+function setTab(t){tab=t;render()}
+
+/* ---------- Leads ---------- */
+function mark(i,v){v?contacted.add(ids[i]):contacted.delete(ids[i]);localStorage.setItem("contacted",JSON.stringify([...contacted]))}
+function cp(i,b){navigator.clipboard.writeText(msgs[i]).then(()=>{b.textContent="Copied!";setTimeout(()=>b.textContent="Copy message",1500)}).catch(()=>{})}
+function leadCard(l,type,country){
+  const id=type+":"+l.name,ix=ids.push(id)-1,mi=msgs.push(l.message)-1,num=waNum(l.phone,country),r=[];refs[ix]=l;
+  if(l.phone)r.push("📞 "+esc(l.phone)+(num?' · <a target="_blank" rel="noopener" href="https://wa.me/'+num+'">WhatsApp</a>':""));
+  if(l.email)r.push('✉️ <a href="mailto:'+esc(l.email)+'">'+esc(l.email)+"</a>");
+  if(safe(l.website))r.push('🌐 <a target="_blank" rel="noopener" href="'+esc(l.website)+'">'+esc(l.website)+"</a>");
+  if(safe(l.instagram))r.push('📸 <a target="_blank" rel="noopener" href="'+esc(l.instagram)+'">Instagram</a>');
+  if(safe(l.facebook))r.push('👍 <a target="_blank" rel="noopener" href="'+esc(l.facebook)+'">Facebook</a>');
+  (l.social||[]).filter(safe).forEach(u=>r.push('🔗 <a target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(u.replace(/^https?:\/\/(www\.)?/,"").slice(0,40))+"</a>"));
+  if(l.address)r.push("📍 "+esc(l.address));
+  if(safe(l.mapsLink))r.push('🗺️ <a target="_blank" rel="noopener" href="'+esc(l.mapsLink)+'">Google Maps</a>');
+  let h='<div class="card"><div class="top"><div><div class="nm">'+esc(l.name)+'</div><div class="sub">'+esc(l.category)+" · "+esc(l.area)+'</div></div><label class="chk"><input type="checkbox" '+(contacted.has(id)?"checked":"")+' onchange="mark('+ix+',this.checked)"> Contacted</label></div>';
+  if(l.audit){const a=l.audit,c=[];if(a.error||a.reachable===false)c.push("Site unreachable");else{c.push(a.https?"HTTPS ok":"No HTTPS");if(a.loadMs)c.push("Load "+(a.loadMs/1000).toFixed(1)+"s");c.push(a.hasViewportTag?"Mobile tag ok":"Not mobile friendly");if(a.copyrightYear)c.push("© "+a.copyrightYear)}h+='<div class="chips">'+c.map(x=>"<span>"+esc(x)+"</span>").join("")+"</div>"}
+  if(l.problems&&l.problems.length)h+="<h3>Problems found</h3><ul>"+l.problems.map(p=>"<li><b>"+esc(p.issue)+'</b><div class="why">'+esc(p.whyItHurts)+"</div></li>").join("")+"</ul>";
+  h+="<h3>Contact and social</h3>"+(r.length?r.map(x=>"<div>"+x+"</div>").join(""):'<div class="sub">No contact found. Use the Google Maps search.</div>');
+  if(l.socialNote)h+='<div class="sub">'+esc(l.socialNote)+"</div>";
+  h+="<h3>Pitch angle</h3><div>"+esc(l.pitchAngle)+"</div><h3>Message</h3><div class=\"msg\">"+esc(l.message)+'</div><div class="acts"><button class="ghost" onclick="cp('+mi+',this)">Copy message</button><button class="ghost" onclick="askHelper('+ix+')">Ask helper</button><button class="ghost" onclick="speak(msgs['+mi+'])">Listen</button>'
+   +(num?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+num+"?text="+encodeURIComponent(l.message)+'">Send on WhatsApp</a>':"")+"</div></div>";
+  return h;
+}
+function section(title,list,type,country,bn){
+  return '<div class="banner" style="--b:url(img/b-'+bn+'.jpg)"><h2>'+title+'</h2><span class="count">'+list.length+"</span></div>"+(list.length?'<div class="grid2">'+list.map(l=>leadCard(l,type,country)).join("")+"</div>":'<div class="card sub">Is dafa is qism ki koi lead nahi mili.</div>');
+}
+function renderLeads(){
+  msgs=[];ids=[];refs=[];
+  const st=data.status||{},hist=data.history||[],cur=hist[view]||data.latest,S=data.settings;
+  let h='<div class="top"><div class="sub">'+(cur?"Updated "+new Date(cur.generatedAt).toLocaleString()+" · "+esc(cur.context.service)+" · "+esc(cur.context.city)+", "+esc(cur.context.country):"No leads yet")
+   +(st.running?" · searching now…":"")+"<br>Auto search: "+(S.enabled?"har "+S.intervalHours+" ghante baad":"band")+'</div><div class="acts">'
+   +(hist.length>1?'<select id="hv" style="width:auto">'+hist.map((x,i)=>'<option value="'+i+'"'+(i===view?" selected":"")+">"+new Date(x.generatedAt).toLocaleString()+"</option>").join("")+"</select>":"")
+   +'<button id="run"'+(st.running?" disabled":"")+">Find leads now</button></div></div>";
+  if(st.error)h+='<div class="err">Last run failed: '+esc(st.error)+"</div>";
+  if(!cur)h+='<div class="card">Abhi koi lead nahi. <b>Settings</b> tab mein apni city aur service chunein, phir <b>Find leads now</b> dabayein. 1 se 3 minute lagte hain.</div>';
+  else h+=section("Lead type 1: Website hai, lekin kharab",cur.withSite,"w",cur.context.country,"plasma")+section("Lead type 2: Website nahi hai",cur.noSite,"n",cur.context.country,"storm");
+  app.innerHTML=shell(h);
+  document.getElementById("run").onclick=async()=>{await api("run-now","POST");data.status={running:true};render()};
+  const hv=document.getElementById("hv");if(hv)hv.onchange=e=>{view=+e.target.value;render()};
+}
+
+/* ---------- Settings ---------- */
+function renderSettings(){
+  const s=data.settings,m=data.meta;
+  const opt=(arr,v)=>arr.map(([k,l])=>'<option value="'+esc(k)+'"'+(String(k)===String(v)?" selected":"")+">"+esc(l)+"</option>").join("");
+  let h='<div class="banner" style="--b:url(img/b-circuit.jpg)"><h2>Settings</h2></div><div class="card"><div class="grid2">'
+   +'<div><label>Aap kaun si service bechte hain?</label><select id="f-service">'+opt(Object.entries(m.services).map(([k,v])=>[k,v.label]),s.service)+"</select></div>"
+   +'<div><label>Agar "Other" chuna: apni service likhein</label><input id="f-custom" value="'+esc(s.customService)+'" placeholder="jaise: video editing, SEO"></div>'
+   +'<div><label>Country</label><input id="f-country" value="'+esc(s.country)+'"></div>'
+   +'<div><label>City</label><input id="f-city" value="'+esc(s.city)+'"></div>'
+   +'<div><label>Kitne ghante baad naya search?</label><select id="f-int">'+opt([1,2,3,4,6,8,12,24].map(x=>[x,x+" ghante"]),s.intervalHours)+"</select></div>"
+   +'<div><label>Message ki zaban</label><select id="f-lang">'+opt([["Roman Urdu","Roman Urdu"],["English","English"]],s.language)+"</select></div>"
+   +'<div><label>Website wali leads (har run mein)</label><input id="f-cw" type="number" min="0" max="20" value="'+s.countWith+'"></div>'
+   +'<div><label>Bina website wali leads (har run mein)</label><input id="f-cn" type="number" min="0" max="20" value="'+s.countWithout+'"></div>'
+   +'<div><label>Aap ki agency ka naam</label><input id="f-ag" value="'+esc(s.agency)+'"></div>'
+   +'<div><label>Aap ka naam (message mein)</label><input id="f-se" value="'+esc(s.sender)+'"></div></div>'
+   +'<h3>Kin qisam ke businesses dhoondne hain</h3><div class="cats" id="f-cats">'+m.categories.map(c=>'<label><input type="checkbox" value="'+esc(c)+'"'+(s.categories.includes(c)?" checked":"")+"> "+esc(c)+"</label>").join("")+"</div>"
+   +'<h3>Auto search</h3><label style="color:var(--tx)"><input id="f-en" type="checkbox" style="width:auto" '+(s.enabled?"checked":"")+"> Khud ba khud search chalta rahe</label>"
+   +'<div class="acts" style="margin-top:14px"><button id="save">Save</button><button class="ghost" id="saverun">Save and find leads now</button></div><div class="sub" id="sv"></div></div>';
+  app.innerHTML=shell(h);
+  document.getElementById("f-service").onchange=e=>{const v=m.services[e.target.value];document.getElementById("f-cw").value=v.with;document.getElementById("f-cn").value=v.without};
+  const collect=()=>({service:document.getElementById("f-service").value,customService:document.getElementById("f-custom").value,country:document.getElementById("f-country").value,city:document.getElementById("f-city").value,
+    intervalHours:document.getElementById("f-int").value,language:document.getElementById("f-lang").value,countWith:document.getElementById("f-cw").value,countWithout:document.getElementById("f-cn").value,
+    agency:document.getElementById("f-ag").value,sender:document.getElementById("f-se").value,enabled:document.getElementById("f-en").checked,
+    categories:[...document.querySelectorAll("#f-cats input:checked")].map(x=>x.value)});
+  const save=async go=>{try{data.settings=await api("settings","POST",collect());document.getElementById("sv").textContent="Saved.";if(go){await api("run-now","POST");data.status={running:true};tab="leads";view=0;render()}}catch(e){document.getElementById("sv").textContent="Error: "+e.message}};
+  document.getElementById("save").onclick=()=>save(false);document.getElementById("saverun").onclick=()=>save(true);
+}
+
+/* ---------- Smart Helper (no AI key needed) ---------- */
+function helperReply(text,l,S,ctx){
+  const u=S.language!=="English",n=l.name,svc=ctx.service,t=text.toLowerCase(),has=!!l.website;
+  const me=(S.sender||"")+(S.agency?(u?", "+S.agency+" se":" from "+S.agency):"");
+  const sign=me?"\n- "+me:"";
+  const hello="Assalam-o-Alaikum, "+n+(u?" Team!":" team!");
+  const T=(re)=>re.test(t);
+  if(T(/chhota|chota|short|mukhtasar|summar/))
+    return u?hello+" "+(has?"Aap ki website dekhi, kuch cheezein behtar ho sakti hain.":"Google par aap ki apni website nahi mili.")+" "+svc+" mein main aap ki madad kar sakta hoon. Kya hum 2 minute baat kar sakte hain?"+sign
+      :hello+" "+(has?"I looked at your website and a few things can be improved.":"I couldn't find a website of your own on Google.")+" I can help with "+svc+". Do you have 2 minutes to talk?"+sign;
+  if(T(/follow|yaad|reminder|jawab nahi|reply nahi|no reply/))
+    return u?"2 din baad:\n"+hello+" Pichle message ka khayal aaya. Agar aap busy the to koi baat nahi, jab waqt ho bata dein. Main ek chhota sample bhej sakta hoon."+sign
+      +"\n\n5 din baad:\n"+hello+" Maine "+n+" ke liye "+(has?"masail ki ek chhoti list":"ek chhota sample")+" tayyar kiya hai. Kya bhej doon?"+sign
+      +"\n\n10 din baad (aakhri):\n"+hello+" Main aap ko mazeed tang nahi karunga. Kabhi "+svc+" ki zaroorat ho to isi number par message kar dein. Shukriya!"+sign
+      :"After 2 days:\n"+hello+" Just following up on my last message. No problem if you're busy, let me know when suits you. I can send a quick sample."+sign
+      +"\n\nAfter 5 days:\n"+hello+" I've prepared "+(has?"a short list of improvements":"a quick sample")+" for "+n+". Shall I send it?"+sign
+      +"\n\nAfter 10 days (last):\n"+hello+" I won't bother you further. If you ever need "+svc+", just message this number. Thank you!"+sign;
+  if(T(/budget|mehng|mahng|expensive|costly|price|qeemat|paise|rate|cost/))
+    return u?"Samajh sakta hoon. Isi liye main pehle ek chhota sample (ya masail ki list) bhejta hoon, pasand aaye to hi aage barhein. Kaam ko chhote hisson mein bhi shuru kiya ja sakta hai. Aap ka andaza kitna hai?"
+      :"I understand. That's why I'd first share a small sample (or a list of improvements), and you only continue if you like it. The work can also be started in small steps. What budget did you have in mind?";
+  if(T(/soch|think|later|baad mein|wait|dekhte hain/))
+    return u?"Bilkul, jaldi ki zaroorat nahi. Faisle mein asaani ke liye main ek page ka plan bhej deta hoon: kya milega aur kitna waqt lagega. Kya bhej doon?"
+      :"Of course, no rush. To make the decision easier I can send a one-page plan: what you get and how long it takes. Shall I send it?";
+  if(T(/pehle se|already|ban chuk|bana hua|banwa|someone|koi aur/))
+    return u?"Bohat acha! Agar chahein to main sirf ek mukhtasar review bhej deta hoon ke kahan behtari ho sakti hai. Ise lena ya na lena poora aap ka ikhtiyar hai."
+      :"Great! If you like, I can send a short review of where it could be improved. It's entirely up to you whether to use it.";
+  if(T(/zaroorat nahi|need nahi|not needed|instagram|facebook|kaafi|enough|social media se/))
+    return u?"Instagram ya Facebook se kaam chal raha hai to bohat acha. Website sirf is liye ke jo log Google par dhoondte hain wo bhi aap tak pohanch sakein. Chahein to main dikhata hoon ke "+l.category+" ke liye ye kaise kaam karta hai."
+      :"If Instagram or Facebook is working for you, that's great. A website simply lets people who search on Google reach you too. I can show you how this works for a "+l.category+" if you like.";
+  if(T(/call|phone par|baat karni|script/))
+    return u?"Call script:\n1. Salam, mera naam "+(S.sender||"...")+" hai"+(S.agency?", "+S.agency+" se":"")+". Kya 1 minute baat ho sakti hai?\n2. Maine "+n+" ko "+(has?"online dekha aur website mein kuch masail nazar aaye":"Google par dekha lekin apni website nahi mili")+".\n3. "+svc+" se aap ko naye customers mil sakte hain.\n4. Main ek chhota sample bhej sakta hoon, WhatsApp number wahi hai?\n5. Shukriya, main aaj hi bhej deta hoon."
+      :"Call script:\n1. Hello, I'm "+(S.sender||"...")+(S.agency?" from "+S.agency:"")+". Do you have a minute?\n2. I came across "+n+" "+(has?"online and noticed a few issues with the website":"on Google but couldn't find a website of your own")+".\n3. "+svc+" can bring you new customers.\n4. I can send a quick sample. Is this WhatsApp number fine?\n5. Thank you, I'll send it today.";
+  if(T(/meeting|mulaqat|appointment|milna|zoom|time/))
+    return u?hello+" Kya is hafte kisi din 10 se 15 minute ki call ya mulaqat ho sakti hai? Aap ka munasib waqt bata dein."+sign
+      :hello+" Could we do a 10 to 15 minute call or meeting some day this week? Please tell me a time that suits you."+sign;
+  if(T(/shukriya|thanks|thank|interested|agree|haan|reply aya|jawab aya/))
+    return u?hello+" Shukriya! Agle qadam: 1) aap apni zaroorat bata dein, 2) main ek chhota sample ya plan bhejta hoon, 3) pasand aaye to kaam shuru karte hain."+sign
+      :hello+" Thank you! Next steps: 1) tell me what you need, 2) I send a short sample or plan, 3) if you like it, we start."+sign;
+  if(T(/contact|number|social|instagram|facebook|email|address/))
+    return [l.phone&&"Phone: "+l.phone,l.email&&"Email: "+l.email,l.website&&"Website: "+l.website,l.instagram&&"Instagram: "+l.instagram,l.facebook&&"Facebook: "+l.facebook,l.address&&"Address: "+l.address,l.mapsLink&&"Maps: "+l.mapsLink].filter(Boolean).join("\n")||(u?"Is lead ka contact nahi mila. Google Maps par naam search karein.":"No contact found. Search the name on Google Maps.");
+  if(T(/pitch|angle|kaise|how to/))return l.pitchAngle;
+  if(T(/original|asli|message dikhao|show message/))return l.message;
+  return u?"Main in cheezon mein madad kar sakta hoon (upar wali lead ke liye):\n- chhota message\n- follow-up messages\n- budget nahi hai / sochte hain / pehle se bana hua hai / zaroorat nahi, in ke jawab\n- call script\n- meeting request\n- shukriya aur agle qadam\n- contact details ya pitch angle\nBas inme se koi likh dein ya neeche ke button dabayein."
+    :"I can help with these (for the selected lead):\n- shorter message\n- follow-up messages\n- replies to: no budget / we'll think / already have one / don't need it\n- call script\n- meeting request\n- thank-you and next steps\n- contact details or pitch angle\nType one of these or tap a button below.";
+}
+function allLeads(){const c=(data.history&&data.history[0])||data.latest;return c?[...c.withSite.map(l=>({l,t:"w"})),...c.noSite.map(l=>({l,t:"n"}))]:[]}
+const QUICK=[["Short message","chhota message"],["Follow-up","follow-up"],["No budget","budget nahi hai"],["We will think","hum sochte hain"],["Already have one","pehle se bana hua hai"],["Not needed","zaroorat nahi"],["Call script","call script"],["Voice help","voice help"],["Meeting","meeting request"],["Thanks","shukriya"]];
+function chatBody(){
+  const box=document.getElementById("cmsgs");if(!box)return;
+  box.innerHTML=chat.length?chat.map((m,i)=>m.role==="user"?'<div class="b u">'+esc(m.content)+"</div>"
+    :'<div class="ra"><img class="av" src="face.png" alt=""><div class="b a">'+esc(m.content)+'<div class="cpy"><a href="#" onclick="cpChat('+i+',this);return false">Copy</a> &middot; <a href="#" onclick="speakChat('+i+');return false">Listen</a></div></div></div>').join(""):'<div class="sub2">Pehle Leads tab mein leads aane dein, phir main yahan madad karunga.</div>';
+  box.scrollTop=box.scrollHeight;
+}
+function cpChat(i,a){navigator.clipboard.writeText(chat[i].content).then(()=>{a.textContent="Copied!";setTimeout(()=>a.textContent="Copy",1500)}).catch(()=>{})}
+function helperRefresh(){
+  const L=allLeads(),sel=document.getElementById("hl");
+  sel.innerHTML=L.length?L.map((x,i)=>"<option value=\""+i+"\">"+esc(x.l.name)+" ("+(x.t==="w"?"has website":"no website")+")</option>").join(""):"<option>No leads yet</option>";
+  let idx=L.findIndex(x=>x.l.name===helperName);if(idx<0){idx=0;helperName=L[0]?L[0].l.name:null}
+  sel.value=idx;
+  if(L.length&&!greeted){greeted=true;const u=data.settings.language!=="English";
+    chat.push({role:"assistant",content:u?"Assalam-o-Alaikum"+(data.settings.sender?" "+data.settings.sender:"")+"! Main aap ka helper hoon. Upar se lead chunein aur neeche ka koi button dabayein: chhota message, follow-up, budget wala jawab, call script wagera.":"Assalam-o-Alaikum"+(data.settings.sender?" "+data.settings.sender:"")+"! I'm your helper. Pick a lead above and tap a button below: short message, follow-up, budget reply, call script and more."})}
+  chatBody();
+}
+function send(text,viaVoice){
+  text=(text||"").trim();if(!text)return;
+  const L=allLeads(),u=isUr();
+  if(!L.length){chat.push({role:"user",content:text},{role:"assistant",content:u?"Pehle Leads tab mein leads aane dein, phir main madad karunga.":"Wait for leads to appear in the Leads tab first, then I can help."});chatBody();if(vs.speak)speak(chat[chat.length-1].content);return}
+  const sel=L.find(x=>x.l.name===helperName)||L[0],cur=(data.history&&data.history[0])||data.latest;
+  const clean=normVoice(text);
+  chat.push({role:"user",content:text});
+  let reply=voiceCommand(clean,sel,L,cur);
+  if(reply===""){chat.pop();chatBody();return}
+  if(reply===null)reply=helperReply(clean,sel.l,data.settings,cur.context);
+  chat.push({role:"assistant",content:reply});
+  chatBody();
+  if(vs.speak)speak(reply);
+}
+
+/* ================= VOICE: commands (mic) and spoken answers ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS="speechSynthesis" in window;
+const vs={lang:localStorage.getItem("vlang")||"en-IN",speak:localStorage.getItem("vspeak")!=="0",voice:localStorage.getItem("vvoice")||"",rate:parseFloat(localStorage.getItem("vrate"))||1};
+let vrec=null,vlistening=false;
+const isUr=()=>!data||!data.settings||data.settings.language!=="English";
+const vsay=t=>{const e=document.getElementById("vstat");if(e)e.textContent=t||""};
+function setMic(on){const b=document.getElementById("vmic");if(!b)return;b.classList.toggle("rec",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Stop":"Mic"}
+/* Urdu and Hindi script words -> the Latin keywords the helper understands */
+const VMAP=[[/بجٹ|बजट/g," budget "],[/فالو ?اپ|फॉलो ?अप|फ़ॉलो ?अप/g," follow-up "],[/چھوٹا|مختصر|छोटा/g," chhota "],[/کال|कॉल/g," call "],[/اسکرپٹ|स्क्रिप्ट/g," script "],
+ [/میٹنگ|ملاقات|मीटिंग|मुलाकात/g," meeting "],[/شکریہ|शुक्रिया/g," shukriya "],[/مہنگا|महंगा/g," mehnga "],[/سوچ|सोच/g," soch "],[/ضرورت نہیں|ज़रूरत नहीं|जरूरत नहीं/g," zaroorat nahi "],
+ [/پہلے سے|पहले से/g," pehle se "],[/نمبر|नंबर/g," number "],[/پچ|पिच/g," pitch "],[/سیٹنگ|सेटिंग/g," settings "],[/لیڈز?|लीड्?स?/g," lead "],[/اگلا|اگلی|अगला|अगली/g," next "],
+ [/پچھلا|پچھلی|पिछला|पिछली/g," previous "],[/پڑھو|پڑھ کر سناؤ|سناؤ|पढ़ो|सुनाओ/g," read "],[/میسج|پیغام|मैसेज/g," message "],[/کاپی|कॉपी/g," copy "],[/واٹس ?ایپ|व्हाट्सएप|व्हाट्सऐप|वॉट्सऐप/g," whatsapp "],
+ [/رکو|چپ|روکو|रुको|चुप/g," stop "],[/ڈھونڈو|ڈھونڈ|ढूंढो|ढूँढो/g," find "],[/نئی|نئے|नई|नए/g," new "],[/مسئل[ہے]|मसले|मसला|समस्या/g," masail "],[/مدد|मदद/g," help "]];
+function normVoice(t){let x=" "+String(t||"")+" ";for(const [re,to] of VMAP)x=x.replace(re,to);return x.replace(/\s+/g," ").trim()}
+/* ---- speaking ---- */
+function fillVoices(){
+  const sel=document.getElementById("vvoice");if(!sel||!TTS)return;
+  const vl=speechSynthesis.getVoices().filter(v=>/^(en|hi|ur)/i.test(v.lang));
+  sel.innerHTML='<option value="">Auto</option>'+vl.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+" ("+esc(v.lang)+")</option>").join("");
+  sel.value=vl.some(v=>v.name===vs.voice)?vs.voice:"";
+}
+function pickVoice(){
+  const all=speechSynthesis.getVoices();if(!all.length)return null;
+  let v=vs.voice&&all.find(x=>x.name===vs.voice);if(v)return v;
+  const pref=isUr()?["en-IN","hi-IN","ur-PK","en-GB","en-US"]:["en-US","en-GB","en-IN"];
+  for(const l of pref){v=all.find(x=>x.lang.replace("_","-")===l);if(v)return v}
+  return all[0]
+}
+function speak(text){
+  if(!TTS||!text)return;
+  speechSynthesis.cancel();
+  const clean=String(text).replace(/https?:\/\/\S+/g," link ").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,"");
+  const parts=[];let cur="";
+  for(const p of (clean.match(/[^.!?\n]+[.!?]*/g)||[clean])){if((cur+p).length>170&&cur){parts.push(cur);cur=p}else cur+=p}
+  if(cur.trim())parts.push(cur);
+  const v=pickVoice();
+  parts.forEach((p,k)=>{
+    const u=new SpeechSynthesisUtterance(p.trim());if(!u.text)return;
+    if(v){u.voice=v;u.lang=v.lang}u.rate=vs.rate;
+    if(k===0)u.onstart=()=>vsay(isUr()?"Bol raha hoon... (rokne ke liye Stop voice)":"Speaking... (tap Stop voice to cancel)");
+    if(k===parts.length-1)u.onend=()=>vsay("");
+    speechSynthesis.speak(u)
+  })
+}
+function stopVoice(){if(TTS)speechSynthesis.cancel();if(vrec&&vlistening){try{vrec.abort()}catch(e){}}vsay("")}
+function speakChat(i){if(chat[i])speak(chat[i].content)}
+/* ---- listening ---- */
+function listen(){
+  if(!SR)return;
+  if(vlistening){try{vrec.stop()}catch(e){}return}
+  if(TTS)speechSynthesis.cancel();
+  const r=new SR();vrec=r;r.lang=vs.lang;r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  let finalT="",err="";
+  r.onstart=()=>{vlistening=true;setMic(true);vsay(isUr()?"Sun raha hoon... boliye":"Listening... speak now")};
+  r.onresult=e=>{let it="";for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)finalT+=t;else it+=t}vsay((isUr()?"Suna: ":"Heard: ")+(finalT+it))};
+  r.onerror=e=>{err=e.error||"error"};
+  r.onend=()=>{
+    vlistening=false;setMic(false);
+    if(finalT.trim()){vsay("");openHelper(true);send(finalT,true);return}
+    const m={"not-allowed":isUr()?"Microphone block hai. Browser ke address bar se microphone allow karein.":"Microphone is blocked. Allow it from the browser address bar.",
+      "service-not-allowed":"Microphone is blocked. Allow it from the browser address bar.","audio-capture":isUr()?"Microphone nahi mila.":"No microphone found.",
+      "network":isUr()?"Voice service tak internet nahi pohancha. Dobara try karein.":"Could not reach the voice service. Check your internet and try again."};
+    vsay(err&&err!=="aborted"?(m[err]||(isUr()?"Voice mein masla aaya. Dobara try karein.":"Voice error. Try again.")):(err==="aborted"?"":(isUr()?"Kuch sunai nahi diya. Dobara Mic dabayein.":"Did not hear anything. Tap Mic and try again.")))
+  };
+  try{r.start()}catch(e){vlistening=false;setMic(false)}
+}
+/* ---- voice commands: return a reply string, "" for silent, null if not a command ---- */
+function moveLead(d,L){let i=L.findIndex(x=>x.l.name===helperName);if(i<0)i=0;i=(i+d+L.length)%L.length;helperName=L[i].l.name;helperRefresh();return L[i]}
+function voiceCommand(t,sel,L,cur){
+  const u=isUr(),T=re=>re.test(t.toLowerCase()),w=t.split(" ").length,l=sel.l,S=data.settings,A=(en,ur)=>u?ur:en;
+  if(T(/\b(stop|ruko|ruk jao|chup|khamosh|quiet|silence|cancel)\b/)&&w<=4){if(TTS)speechSynthesis.cancel();vsay("");return ""}
+  if(T(/voice help|what can i say|commands|kya bol sakta|kya kar sakta|^help$|^madad$/))
+    return A("You can say: find leads now, open settings, show leads, next lead, previous lead, read message, copy message, open WhatsApp, mark contacted, tell me the problems, stop. Or ask the helper anything: short message, follow-up, no budget, call script, meeting.",
+             "Aap keh sakte hain: find leads now, settings kholo, leads dikhao, next lead, previous lead, message parho, message copy karo, whatsapp kholo, contacted mark karo, masail batao, stop. Ya helper se kuch bhi poochein: chhota message, follow-up, budget nahi hai, call script, meeting.");
+  if(T(/\b(find|search|dhoond\w*|dhund\w*|talash|start|run)\b.*\bleads?\b|\bleads?\b.*\b(find|search|dhoond\w*|dhund\w*|talash)\b|\bnaye? leads?\b|\bnayi leads?\b/)){
+    if(data.status&&data.status.running)return A("A search is already running. Give it a minute or two.","Search pehle se chal raha hai. 1 se 2 minute intezar karein.");
+    api("run-now","POST").then(()=>{data.status={running:true};render()}).catch(()=>{});
+    return A("Started a new search. It takes 1 to 3 minutes.","Naya search shuru kar diya. 1 se 3 minute lagte hain.")
+  }
+  if(T(/\bsettings?\b/)&&w<=6){setTab("settings");return A("Opened the Settings tab.","Settings tab khol di.")}
+  if(T(/^(open |show |go to |kholo |dikhao )?(the )?(leads?|lead list)( tab| dikhao| kholo| dikha do| wapas)?$/)||T(/\bleads tab\b|\bback to leads\b|\bleads dikhao\b/)){setTab("leads");return A("Showing the Leads tab.","Leads tab dikha di.")}
+  if(T(/\b(next|agla|agli)\b/)&&w<=4){const n=moveLead(1,L);return A("Selected "+n.l.name+" ("+(n.t==="w"?"has a website":"no website")+").",n.l.name+" select ho gaya ("+(n.t==="w"?"website hai":"website nahi")+").")}
+  if(T(/\b(previous|pichla|pichli|back)\b/)&&w<=4){const n=moveLead(-1,L);return A("Selected "+n.l.name+" ("+(n.t==="w"?"has a website":"no website")+").",n.l.name+" select ho gaya ("+(n.t==="w"?"website hai":"website nahi")+").")}
+  if(T(/\b(read|parho|padho|sunao|suna do|bolo|speak)\b.*\b(message|msg)\b|\bmessage\b.*\b(read|parho|padho|sunao|suna do)\b/))return l.message;
+  if(T(/\bcopy\b.*\bmessage\b|\bmessage\b.*\bcopy\b/)){navigator.clipboard&&navigator.clipboard.writeText(l.message).catch(()=>{});return A("Message for "+l.name+" copied.",l.name+" ka message copy ho gaya.")}
+  if(T(/\b(problems?|masail|masle|masla|issues?|kamiyan)\b/)&&!T(/budget|soch|zaroorat/)){
+    const p=(l.problems||[]);
+    if(!p.length)return A(l.name+" has no website, so there is nothing to audit. Pitch: "+l.pitchAngle,l.name+" ki website nahi hai, is liye jaanch nahi hui. Pitch: "+l.pitchAngle);
+    return A("Problems found for "+l.name+": ","Masail jo "+l.name+" mein mile: ")+p.map((x,k)=>(k+1)+". "+x.issue+".").join(" ")
+  }
+  if(T(/\bwhatsapp\b/)&&(w<=4||T(/\b(open|send|bhejo|bhej|khol|kholo|karo|chalao)\b/))){
+    const num=waNum(l.phone,cur.context.country);
+    if(!num)return A(l.name+" has no phone number, so I cannot open WhatsApp.",l.name+" ka phone number nahi hai, is liye WhatsApp nahi khol sakta.");
+    const win=window.open("https://wa.me/"+num+"?text="+encodeURIComponent(l.message),"_blank","noopener");
+    return win?A("Opening WhatsApp for "+l.name+". Check the message, then press send.",l.name+" ke liye WhatsApp khol raha hoon. Message dekh kar send dabayein."):A("The browser blocked the popup. Tap Send on WhatsApp on the card instead.","Browser ne popup roka. Card par Send on WhatsApp dabayein.")
+  }
+  if(T(/\bcontacted\b/)&&T(/\b(mark|tick|kar do|karo|done|ho gaya)\b/)){
+    contacted.add(sel.t+":"+l.name);localStorage.setItem("contacted",JSON.stringify([...contacted]));if(tab==="leads")render();
+    return A("Marked "+l.name+" as contacted.",l.name+" ko contacted mark kar diya.")
+  }
+  return null
+}
+function initVoice(){
+  const mic=document.getElementById("vmic"),sp=document.getElementById("vspeak"),lang=document.getElementById("vlang"),rate=document.getElementById("vrate"),vv=document.getElementById("vvoice");
+  sp.checked=vs.speak;lang.value=vs.lang;rate.value=vs.rate;document.getElementById("vrv").textContent=vs.rate.toFixed(1)+"x";
+  sp.onchange=()=>{vs.speak=sp.checked;localStorage.setItem("vspeak",vs.speak?"1":"0");if(!vs.speak&&TTS)speechSynthesis.cancel()};
+  lang.onchange=()=>{vs.lang=lang.value;localStorage.setItem("vlang",vs.lang)};
+  rate.oninput=()=>{vs.rate=parseFloat(rate.value);localStorage.setItem("vrate",String(vs.rate));document.getElementById("vrv").textContent=vs.rate.toFixed(1)+"x"};
+  vv.onchange=()=>{vs.voice=vv.value;localStorage.setItem("vvoice",vs.voice)};
+  document.getElementById("vstop").onclick=stopVoice;
+  if(TTS){fillVoices();speechSynthesis.onvoiceschanged=fillVoices}else{sp.disabled=true;vv.disabled=true;rate.disabled=true}
+  if(SR)mic.onclick=listen;
+  else{mic.disabled=true;mic.title="Voice input needs Chrome or Edge";vsay("Voice input needs Chrome or Edge. Spoken replies still work.")}
+}
+function openHelper(o){document.getElementById("helper").classList.toggle("open",o)}
+function askHelper(ix){helperName=refs[ix].name;helperRefresh();openHelper(true);setTimeout(()=>document.getElementById("ci").focus(),50)}
+function initHelper(){
+  document.getElementById("q").innerHTML=QUICK.map((q,i)=>'<span data-q="'+i+'">'+esc(q[0])+"</span>").join("");
+  document.getElementById("q").onclick=e=>{const q=e.target.dataset&&e.target.dataset.q;if(q!=null)send(QUICK[+q][1])};
+  document.getElementById("hl").onchange=e=>{const L=allLeads();if(L[+e.target.value])helperName=L[+e.target.value].l.name};
+  const go=()=>{const i=document.getElementById("ci");const v=i.value;i.value="";send(v)};
+  document.getElementById("cs").onclick=go;document.getElementById("ci").onkeydown=e=>{if(e.key==="Enter")go()};
+  document.getElementById("fab").onclick=()=>openHelper(true);document.getElementById("hclose").onclick=()=>openHelper(false);
+  initVoice();
+}
+function render(){if(!data)return;tab==="settings"?renderSettings():renderLeads();document.getElementById("helper").classList.remove("hidden");document.getElementById("fab").classList.remove("hidden");helperRefresh()}
+async function load(){
+  try{data=await api("get-leads");if(tab==="leads")render();else if(!document.getElementById("app").innerHTML)render()}
+  catch(e){if(e.message==="auth")loginScreen(pw?"Wrong password, try again":"Enter your password");else app.innerHTML='<div class="err">'+esc(e.message)+"</div>"}
+}
+initHelper();load();
+setInterval(()=>{if(!document.hidden&&tab==="leads"&&!document.getElementById("go"))load()},60000);
+</script>
+</body>
+</html>
